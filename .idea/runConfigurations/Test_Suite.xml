@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Test Suite (node --test)" type="NodeJSConfigurationType" node-parameters="--test" path-to-js-file="tests/run_tests.mjs" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

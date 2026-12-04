@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Skyline Blitz — Cloud9 Booth Reflex Arena</title>
+  <meta name="description" content="Zero-install deterministic Cloud9 live event booth reflex mini-game built with JetBrains WebStorm. 45-second tournament seeds, Overdrive bullet-time, pro telemetry, and scannable QR challenges." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Single-Row Esports Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#071a33" stroke="#00AEEF" stroke-width="2" />
+            <circle cx="20" cy="13.5" r="5.2" stroke="#38BDF8" stroke-width="2.4" />
+            <circle cx="13.5" cy="24.5" r="5.2" stroke="#00AEEF" stroke-width="2.4" />
+            <circle cx="26.5" cy="24.5" r="5.2" stroke="#00AEEF" stroke-width="2.4" />
+            <circle cx="20" cy="20.5" r="2.6" fill="#F8FAFC" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SKYLINE BLITZ</h1>
+          <span class="brand-sub">CLOUD9 BOOTH REFLEX ARENA</span>
+        </div>
+      </div>
+
+      <div class="seed-cluster">
+        <span class="seed-label">BOOTH SEED</span>
+        <div class="seed-input-wrap">
+          <span class="seed-hash">#</span>
+          <input
+            type="text"
+            id="seed-input"
+            class="seed-input"
+            maxlength="20"
+            spellcheck="false"
+            aria-label="Deterministic Booth Seed"
+            value="C9-BOOTH-20261204"
+          />
+        </div>
+        <button type="button" class="btn-icon" id="btn-random-seed" title="Generate 6-char Booth Code">NEW CODE</button>
+        <button type="button" class="btn-icon" id="btn-copy-seed-link" title="Copy Shareable Seed Challenge Link">SHARE</button>
+      </div>
+
+      <div class="actions-cluster">
+        <button type="button" class="btn-pill" id="btn-kiosk-toggle" aria-pressed="false">
+          <span class="dot" id="kiosk-dot"></span>
+          <span>KIOSK MODE</span>
+        </button>
+        <button type="button" class="btn-pill" id="btn-audio-toggle" aria-pressed="false">SFX ON</button>
+        <button type="button" class="btn-primary" id="btn-start-top">PLAY 45s</button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Booth Workspace -->
+    <main class="main-grid">
+      <!-- Left / Center Arena Stage -->
+      <section class="arena-stage" aria-label="Reflex Arena">
+        <!-- Rival Challenge Banner (shown only when ?rival=... is active) -->
+        <div class="rival-banner" id="rival-banner" hidden>
+          <span class="rival-pill">BOOTH RIVAL CHALLENGE</span>
+          <span id="rival-banner-text">Beat BOOTH_PRO's 34,200 pts on Seed #C9-BOOTH-20261204</span>
+          <button type="button" class="rival-clear" id="btn-clear-rival" title="Dismiss Rival Banner">✕</button>
+        </div>
+
+        <!-- Compact Pro-Esports Telemetry Strip -->
+        <div class="hud-strip">
+          <div class="hud-card hud-score">
+            <span class="hud-label">SCORE</span>
+            <strong class="hud-val accent-sky" id="hud-score">0</strong>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">COMBO</span>
+            <strong class="hud-val accent-cyan" id="hud-combo">0×</strong>
+          </div>
+          <div class="hud-card hud-timer">
+            <span class="hud-label">CLOCK</span>
+            <strong class="hud-val" id="hud-time">45.0s</strong>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">AVG / P95 RT</span>
+            <strong class="hud-val" id="hud-rt">-- / --</strong>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">APM</span>
+            <strong class="hud-val" id="hud-apm">0</strong>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">ACCURACY</span>
+            <strong class="hud-val accent-green" id="hud-acc">100%</strong>
+          </div>
+        </div>
+
+        <!-- Interactive 60FPS Arena Canvas + Modals -->
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="arena-canvas" aria-label="Skyline Blitz 3-Lane Reflex Arena"></canvas>
+
+          <!-- Start / Ready Overlay -->
+          <div class="arena-overlay" id="ready-overlay">
+            <div class="ready-card">
+              <div class="ready-badge-row">
+                <span class="pill-sky">45-SECOND TOURNAMENT SPRINT</span>
+                <span class="pill-dark" id="ready-seed-pill">SEED #C9-BOOTH-20261204</span>
+              </div>
+              <h2>DEFEND THE CLOUD9 CORE</h2>
+              <p class="ready-desc">
+                Intercept waves across 3 lanes with <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (or <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / tap).
+                Hit <strong>OVERDRIVE</strong> <kbd>SPACE</kbd> for 4s slow-mo + <strong>2×</strong> score sweep!
+              </p>
+
+              <div class="ready-targets-row">
+                <div class="mini-target t-pulse">
+                  <span class="swatch"></span>
+                  <div><strong>Pulse Drone</strong><small>+100 • Fast intercept</small></div>
+                </div>
+                <div class="mini-target t-aegis">
+                  <span class="swatch"></span>
+                  <div><strong>Aegis Shield</strong><small>+250 • 2 rapid hits</small></div>
+                </div>
+                <div class="mini-target t-clutch">
+                  <span class="swatch"></span>
+                  <div><strong>Clutch Gold</strong><small>+500 • High speed</small></div>
+                </div>
+                <div class="mini-target t-decoy">
+                  <span class="swatch"></span>
+                  <div><strong>Decoy Flash</strong><small>DO NOT HIT! Avoid</small></div>
+                </div>
+              </div>
+
+              <div class="ready-actions">
+                <button type="button" class="btn-hero" id="btn-start-arena">LAUNCH BOOTH RUN [SPACE]</button>
+                <span class="ready-hint">Identical seed = identical wave drop for fair 1v1 booth battles</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post-Run Pro Scouting Card + Scannable QR Challenge Overlay -->
+          <div class="arena-overlay" id="summary-overlay" hidden>
+            <div class="scouting-card">
+              <div class="scouting-left">
+                <div class="scouting-head">
+                  <div>
+                    <span class="scouting-eyebrow">PRO SCOUTING CARD</span>
+                    <div class="rank-row">
+                      <span class="rank-badge" id="sum-rank-badge">SKYLINE PRO</span>
+                      <span class="sum-seed-tag" id="sum-seed-label">#C9-BOOTH-20261204</span>
+                    </div>
+                  </div>
+                  <div class="sum-score-box">
+                    <span class="hud-label">FINAL SCORE</span>
+                    <strong id="sum-score">0</strong>
+                  </div>
+                </div>
+
+                <div class="rival-result-bar" id="sum-rival-result" hidden></div>
+
+                <div class="scouting-metrics-grid">
+                  <div class="s-metric"><span>AVG RT</span><strong id="sum-avg-rt">0 ms</strong></div>
+                  <div class="s-metric"><span>P95 RT</span><strong id="sum-p95-rt">0 ms</strong></div>
+                  <div class="s-metric"><span>PEAK APM</span><strong id="sum-apm">0</strong></div>
+                  <div class="s-metric"><span>ACCURACY</span><strong id="sum-acc">100%</strong></div>
+                  <div class="s-metric"><span>MAX COMBO</span><strong id="sum-max-combo">0×</strong></div>
+                  <div class="s-metric"><span>OVERDRIVES</span><strong id="sum-overdrives">0</strong></div>
+                </div>
+
+                <div class="save-run-row">
+                  <label for="player-tag-input" class="sr-only">Player Callsign</label>
+                  <input
+                    type="text"
+                    id="player-tag-input"
+                    class="tag-input"
+                    maxlength="12"
+                    placeholder="YOUR TAG (e.g. BLITZ9)"
+                    value="SKYLINE_FAN"
+                  />
+                  <button type="button" class="btn-primary" id="btn-save-score">SAVE TO BOARD</button>
+                </div>
+
+                <div class="scouting-actions">
+                  <button type="button" class="btn-secondary" id="btn-download-card">EXPORT SCOUTING PNG</button>
+                  <button type="button" class="btn-primary" id="btn-play-again">PLAY AGAIN</button>
+                  <button type="button" class="btn-ghost" id="btn-next-fan-modal">NEXT FAN</button>
+                </div>
+              </div>
+
+              <div class="scouting-right">
+                <span class="qr-eyebrow">BOOTH QR CHALLENGE</span>
+                <div class="qr-frame-lg">
+                  <canvas id="summary-qr-canvas" width="184" height="184" aria-label="Scannable Challenge QR Code"></canvas>
+                </div>
+                <p class="qr-caption" id="sum-qr-caption">
+                  Scan on mobile to battle this exact seed &amp; beat <strong id="sum-qr-target">0</strong> pts!
+                </p>
+                <button type="button" class="btn-copy-qr" id="btn-copy-challenge-url">COPY CHALLENGE URL</button>
+                <span class="qr-meta" id="sum-qr-meta">ISO QR v5 • RS-ECC Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Overdrive Energy Meter & Trigger Bar -->
+        <div class="overdrive-bar" id="overdrive-bar">
+          <div class="od-meter-wrap">
+            <div class="od-meter-labels">
+              <span class="od-title">CLOUD9 OVERDRIVE</span>
+              <span class="od-pct" id="od-pct">0%</span>
+            </div>
+            <div class="od-track">
+              <div class="od-fill" id="od-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <button type="button" class="btn-overdrive" id="btn-overdrive" disabled>
+            <span>⚡ OVERDRIVE [SPACE]</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Booth Leaderboard + Target Intel / Booth Kiosk QR -->
+      <aside class="sidebar">
+        <!-- Panel 1: Live Booth Leaderboard -->
+        <section class="panel leaderboard-panel">
+          <div class="panel-head">
+            <h2>BOOTH LEADERBOARD</h2>
+            <div class="filter-pills">
+              <button type="button" class="mini-pill active" id="filter-all">ALL</button>
+              <button type="button" class="mini-pill" id="filter-seed">THIS SEED</button>
+            </div>
+          </div>
+          <ol class="lb-list" id="leaderboard-list" aria-label="Booth Leaderboard Rankings"></ol>
+          <div class="panel-foot">
+            <span id="lb-session-meta">Benchmarks loaded • Local booth board</span>
+          </div>
+        </section>
+
+        <!-- Panel 2: Player Target Intel + Live Seed QR (swaps cleanly in Booth Kiosk Mode) -->
+        <section class="panel intel-panel" id="intel-panel">
+          <div class="panel-head">
+            <h2 id="side-panel-title">TARGET INTEL &amp; SEED QR</h2>
+            <span class="status-tag" id="side-panel-badge">PLAYER MODE</span>
+          </div>
+
+          <!-- Standard Player Mode View -->
+          <div class="intel-grid" id="player-intel-view">
+            <ul class="intel-list">
+              <li><span class="dot-c pulse"></span><strong>Pulse Drone</strong><em>+100</em></li>
+              <li><span class="dot-c aegis"></span><strong>Aegis Core</strong><em>2-Hit +250</em></li>
+              <li><span class="dot-c clutch"></span><strong>Clutch Gold</strong><em>+500 Fast</em></li>
+              <li><span class="dot-c decoy"></span><strong>Decoy Flash</strong><em>Avoid! -150</em></li>
+            </ul>
+            <div class="mini-qr-box">
+              <canvas id="sidebar-qr-canvas" width="112" height="112" aria-label="Live Booth Seed QR Code"></canvas>
+              <span>SCAN SEED</span>
+            </div>
+          </div>
+
+          <!-- Booth Kiosk Mode View -->
+          <div class="kiosk-view" id="kiosk-panel-view" hidden>
+            <div class="kiosk-row">
+              <div class="kiosk-qr-box">
+                <canvas id="kiosk-qr-canvas" width="120" height="120" aria-label="Booth Kiosk Queue QR Code"></canvas>
+              </div>
+              <div class="kiosk-controls">
+                <div class="kiosk-stat">
+                  <span>LOCKED BOOTH SEED</span>
+                  <strong id="kiosk-seed-display">#C9-BOOTH-20261204</strong>
+                </div>
+                <div class="kiosk-stat">
+                  <span>BOOTH RUNS LOGGED</span>
+                  <strong id="kiosk-runs-count">0 FAN RUNS</strong>
+                </div>
+                <button type="button" class="btn-kiosk-reset" id="btn-kiosk-next-fan">⚡ NEXT FAN RESET</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Non-intrusive Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

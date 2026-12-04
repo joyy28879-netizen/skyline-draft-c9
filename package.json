@@ -1,0 +1,28 @@
+{
+  "name": "skyline-draft-c9",
+  "version": "1.0.0",
+  "description": "Skyline Blitz — Cloud9 Booth Reflex Arena: zero-install deterministic esports mini-game for Cloud9 live event booths (Cloud9 x JetBrains Sky's The Limit Hackathon 2026).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "test": "node --test tests/run_tests.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "cloud9",
+    "jetbrains",
+    "webstorm",
+    "esports",
+    "minigame",
+    "canvas",
+    "web-audio",
+    "qr-code",
+    "hackathon"
+  ],
+  "author": "joy yang <joyy28879@gmail.com>",
+  "license": "MIT"
+}
