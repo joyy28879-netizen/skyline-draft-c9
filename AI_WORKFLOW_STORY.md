@@ -9,7 +9,7 @@
 
 Most hackathon mini-games fail under live booth conditions for predictable reasons: tightly coupled canvas/DOM spaghetti code that cannot be unit-tested, external CDN libraries that hang on congested convention-center Wi-Fi, or subtle UI clipping at `1280×720` kiosk displays.
 
-To ship a tournament-ready Cloud9 booth mini-game at hackathon speed **without compromising correctness**, we structured our **JetBrains WebStorm + Junie / AI Agent workflow** around four tight feedback loops:
+To ship a tournament-ready Cloud9 booth mini-game at hackathon speed **without compromising correctness**, we structured our **JetBrains WebStorm + Google Antigravity (Gemini AI Coding Agent) workflow** around four tight feedback loops:
 
 1. **Decoupled Pure-Module Architecture First** — Separating deterministic simulation (`src/waves.js`, `src/engine.js`), cryptography/coding math (`src/qr_code.js`), and persistence (`src/leaderboard.js`) completely from DOM/Canvas rendering (`src/renderer.js`, `src/app.js`).
 2. **WebStorm Static Inspection Gate (`.idea/inspectionProfiles/Project_Default.xml`)** — Using JSDoc type contracts and WebStorm's `JSUnresolvedReference`, `ES6UnusedImports`, `JSCheckFunctionSignatures`, and `EqualityComparisonWithCoercionJS` inspections alongside one-click `.idea/runConfigurations/` runners (`Dev_Server.xml` and `Test_Suite.xml`).
